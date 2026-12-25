@@ -12,7 +12,8 @@ from AppMessage import AppMessage,MessageType
 
 class BooksRAG:
 	def __init__(self):
-		self.base_path = os.getcwd()+"\\"
+		self.base_path = os.path.dirname(os.path.abspath(__file__))+"/" #os.getcwd()+"\\"
+		print("INIT self.base_path",self.base_path)
 		self.path_books=self.base_path
 		self.path_api_key=self.base_path
 		self.appconfigfileName=self.base_path+"appConfig.json"
@@ -26,8 +27,8 @@ class BooksRAG:
 	def Init(self):
 		self.appconfig=Utils.getJSONAsClass(AppConfig,self.appconfigfileName)
 		self.path_api_key=self.path_api_key+self.appconfig.api_key_file_name
-		with open(self.path_api_key, "r") as f:
-			openai.api_key = ' '.join(f.readlines())
+		# with open(self.path_api_key, "r") as f:
+		# 	openai.api_key = ' '.join(f.readlines())
 		self.path_books=self.path_books+self.appconfig.data_source_file_name
 		self.GetSourceData()
 		self.CreateDocuments()
@@ -57,17 +58,16 @@ class BooksRAG:
 			return Utils.Keys.NotFlagged
 
 	def llamaindex_intent_confirmation_layer(self,prompt_query):
-		# documents = []
-		# df=self.DataSource
-		# for idx, row in df.iterrows():
-		# 	content = "\n".join([f"{col}: {row[col]}" for col in self.important_columns])
-		# 	documents.append(Document(text=content, metadata={"row": idx}))
 		index = VectorStoreIndex.from_documents(self.Documents)
 		_llm=OpenAI(model=self.appconfig.base_llm, temperature=0)
-		Settings.llm = OpenAI(model=self.appconfig.base_llm, temperature=0)
+		try:
+			Settings.llm = _llm #OpenAI(model=self.appconfig.base_llm, temperature=0)
+		except Exception as e:
+			print(f"Error occurred while setting LLM: {e}")
+
 		binary_prompt = PromptTemplate(
 			"You are verifying product specifications based ONLY on the following context.\n"
-			"If the information is found, answer 'Yes'.\n"
+			"If the information is found, answer 'Yes'\n"
 			"If the information is missing or unclear, answer 'No'.\n"
 			"Be strictly based on context. Do not guess.\n"
 			"Context:\n{context_str}\n\n"
@@ -81,7 +81,6 @@ class BooksRAG:
 		)
 		# Query
 		response = query_engine.query(prompt_query)
-		print("intent.response",response)
 		retrieved_nodes=query_engine.retrieve(prompt_query)
 		return response,retrieved_nodes,self.Documents
 

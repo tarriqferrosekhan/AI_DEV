@@ -2,6 +2,9 @@ import os
 import json
 
 class Utils:
+    def ClearScreen():
+        os.system('cls' if os.name == 'nt' else 'clear')
+        
     def getJSONAsString(_file_path):
         json_string=""
         with open(_file_path) as f:
