@@ -31,7 +31,7 @@
     3. Takes care of [Prompt Injection attacks](https://www.ibm.com/think/topics/prompt-injection) as well and returns a Warning, if the  intent response is "No". 
     5. Creates [Document](https://docs.llamaindex.ai/en/stable/module_guides/loading/documents_and_nodes/) from Data Source.
     6. Creates [Vector Store Index](https://docs.llamaindex.ai/en/stable/module_guides/indexing/vector_store_index/)
-    7. Instantials OpenAI model [GPT 3.5 turbo](https://platform.openai.com/docs/models/gpt-3.5-turbo)
+    7. Instantials OpenAI model [GPT-4O](https://developers.openai.com/api/docs/models/gpt-4o)
     8. [PromptTemplate] (https://docs.llamaindex.ai/en/v0.10.17/api_reference/prompts.html) is created to set the context to return "Intent Yes" if the Query is not Out of Context , othwerwise returns "No
     9. [Vector Store Index's Query Engine](https://docs.llamaindex.ai/en/stable/module_guides/indexing/vector_store_guide/) is used to query the In-Memory Vector Document Store, using the : LLM , Prompt Template with similarity_top_k setting (from AppConfig)
     11. Response with retreived Nodes and Documents is returned. 
